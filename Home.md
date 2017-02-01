@@ -1,1 +1,81 @@
-Welcome to the weather_forecast wiki!
+# WeaCast - Weather Forecast
+### 1. Demo Apps
+Homepage
+![homepage](https://s27.postimg.org/vvdibdlur/download.png)
+
+Result page
+![result](https://s29.postimg.org/nro33ew3b/Wea_Cast_Result.png)
+
+***
+### 2. Configuration
+application/config.php - Set link app
+
+`$config['base_url'] = 'http://localhost/weather-forecast/';`
+
+***
+### 3. Controller
+application/controllers/Forecast.php - App controller
+
+Homepage controller
+
+```
+public function index()
+	{
+		$data['title'] = "Home";
+		$this->load->view('forecast', $data);
+	}
+```
+
+Result page controller
+
+```
+public function forecasting()
+	{
+		if(!empty($_POST['city'])) {
+			$data['current_weather'] = $this->M_Forecast->current_weather($_POST['city']);
+			$data['forecast_weather'] = $this->M_Forecast->forecast_weather($_POST['city']);
+		} else {
+			$data['current_weather']=null;
+			$data['forecast_weather']=null;
+		}
+		
+		$data['title'] = "Result";
+        $this->load->view('weacast', $data);
+	}
+```
+
+***
+### 4. Model
+application/models/M_Forecast.php - App model
+
+Get data Current Weather (Left side)
+
+```
+function current_weather($city)
+    {
+		 //get JSON
+		 $json = file_get_contents("http://api.openweathermap.org/data/2.5/weather?appid=770a17f9520e41124656aa601bc34b3c&units=metric&q=$city", false);
+
+		 //decode JSON to array
+		 $data = json_decode($json,true);
+		 
+		 //return data array()
+		 return $data;
+    }
+```
+
+Get data Forecast (Right side)
+
+```
+function forecast_weather($city)
+    {
+		 //get JSON
+		 $json = file_get_contents("http://api.openweathermap.org/data/2.5/forecast/daily?appid=770a17f9520e41124656aa601bc34b3c&units=metric&q=$city&cnt=7", false);
+
+		 //decode JSON to array
+		 $data = json_decode($json,true);
+		 
+		 //return data array()
+		 return $data;
+    }
+```
